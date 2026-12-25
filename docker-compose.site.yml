@@ -13,6 +13,10 @@ services:
       FINAB_COMMIT: "${FINAB_COMMIT}"
       FINAB_ASSET_PREFIX: /site
       NEXT_TELEMETRY_DISABLED: "1"
+      npm_config_cache: /tmp/npm
+    # Archive et cache npm en mémoire : rien à nettoyer sur le disque
+    tmpfs:
+      - /tmp
     volumes:
       - finab-site:/srv
     command:
@@ -21,7 +25,10 @@ services:
       - |
         dir=/srv/$$FINAB_COMMIT
         if [ ! -f $$dir/.pret ]; then
-          rm -rf $$dir && mkdir -p $$dir
+          libre=$$(df -Pk /srv | awk 'NR==2 {print $$4}')
+          echo "Espace libre : $$((libre / 1024)) Mo"
+          if [ $$libre -lt 3000000 ]; then echo "Espace insuffisant, installation annulée"; sleep 600; exit 1; fi
+          mkdir -p $$dir
           node -e "fetch('https://codeload.github.com/gavoekoffi2/Finab/tar.gz/'+process.env.FINAB_COMMIT).then(async r=>{if(!r.ok)throw new Error('GitHub '+r.status);require('fs').writeFileSync('/tmp/site.tgz',Buffer.from(await r.arrayBuffer()))})"
           tar xzf /tmp/site.tgz -C $$dir --strip-components=1
           cd $$dir
