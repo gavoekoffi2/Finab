@@ -1,6 +1,6 @@
 # Site FINAB complet : pages publiques, page Afrique, paiements, avis, rendez-vous et administration.
-# Il utilise les mêmes réglages et les mêmes données que l'ancien conteneur « finablasolution ».
-# Retour en arrière : redémarrer le projet « finablasolution », puis arrêter celui-ci.
+# Réglages et données : /opt/finablasolution (.env, afrique.env, data).
+# Retour en arrière : préparer puis relancer avec le FINAB_COMMIT d'une version précédente.
 # La version doit d'abord être préparée avec docker-compose.prepare.yml (même FINAB_COMMIT).
 services:
   site:
