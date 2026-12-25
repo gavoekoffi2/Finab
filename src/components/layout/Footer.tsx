@@ -117,6 +117,7 @@ export default function Footer() {
               <li className="transition-colors hover:text-white"><Link href="/produits#assurance-vie">Assurance Vie & Santé</Link></li>
               <li className="transition-colors hover:text-white"><Link href="/produits#micro-assurance">Micro-assurance</Link></li>
               <li className="transition-colors hover:text-white"><Link href="/produits#epargne-investissement">Épargne & Investissement</Link></li>
+              <li className="transition-colors hover:text-white"><Link href="/analyse-besoins-financiers">Analyse des besoins financiers</Link></li>
             </ul>
           </Reveal>
 

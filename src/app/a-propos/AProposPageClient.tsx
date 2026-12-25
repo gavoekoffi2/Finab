@@ -12,10 +12,10 @@ import { aboutContent, stats } from "@/data/content";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 const team = [
-  { src: "/images/photos/equipe-direction-7aeb02.jpg", label: "Équipe direction" },
-  { src: "/images/photos/equipe-direction-ed46bb.jpg", label: "Conseil financier" },
-  { src: "/images/photos/equipe-direction-90978c.jpg", label: "Service client" },
-  { src: "/images/photos/equipe-direction-4b31d6.jpg", label: "Formation" },
+  { src: "/images/finab/strategie-equipe-finab.jpg", label: "Équipe direction" },
+  { src: "/images/finab/analyse-besoins-financiers.jpg", label: "Conseil financier" },
+  { src: "/images/finab/service-client-finab.jpg", label: "Service client" },
+  { src: "/images/finab/seance-de-formation.jpg", label: "Formation" },
 ];
 
 export default function AProposPageClient() {
@@ -85,7 +85,7 @@ export default function AProposPageClient() {
       {/* Mission & Vision */}
       <section className="relative overflow-hidden bg-ink py-28 text-white md:py-36">
         <div className="absolute inset-0 opacity-15">
-          <Image src="/images/photos/communaute-finab-513ca3.jpg" alt="" fill sizes="100vw" className="object-cover" />
+          <Image src="/images/finab/mains-unies-solidarite.jpg" alt="" fill sizes="100vw" className="object-cover" />
         </div>
         <div className="film-grain" />
         <div className="relative mx-auto grid max-w-7xl gap-6 px-6 md:grid-cols-2">
@@ -93,7 +93,7 @@ export default function AProposPageClient() {
             {
               title: "Notre Mission",
               text: aboutContent.mission,
-              image: "/images/photos/equipe-finab-961ba3.jpg",
+              image: "/images/finab/avenir-familial-pere-enfant.jpg",
               icon: (
                 <>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -104,7 +104,7 @@ export default function AProposPageClient() {
             {
               title: "Notre Vision",
               text: aboutContent.vision,
-              image: "/images/photos/equipe-finab-32742e.jpg",
+              image: "/images/finab/canada-afrique-haiti-voyage.jpg",
               icon: (
                 <>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -217,7 +217,7 @@ export default function AProposPageClient() {
       {/* Chiffres */}
       <section className="relative overflow-hidden bg-primary-dark py-24 text-white">
         <div className="absolute inset-0 opacity-20">
-          <Image src="/images/photos/communaute-finab-canada-afrique-haiti-4037e9.jpg" alt="" fill sizes="100vw" className="slow-zoom object-cover" />
+          <Image src="/images/finab/communaute-africaine-haitienne-canada.jpg" alt="" fill sizes="100vw" className="slow-zoom object-cover" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-r from-ink/70 to-primary-dark/40" />
         <div className="film-grain" />

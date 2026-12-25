@@ -10,18 +10,18 @@ import { getLenis } from "@/components/immersive/SmoothScroll";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 const galleryItems = [
-  { id: 1, src: "/images/photos/seminaire-de-formation-e44ee2.jpg", title: "Séminaire de formation", category: "Formation" },
-  { id: 2, src: "/images/photos/seminaire-de-formation-34a0fc.jpg", title: "Accompagnement client", category: "Services" },
-  { id: 3, src: "/images/photos/seminaire-de-formation-3a57ae.jpg", title: "Développement financier", category: "Services" },
-  { id: 4, src: "/images/photos/seminaire-de-formation-f4c654.jpg", title: "Travail d'équipe FINAB", category: "Équipe" },
-  { id: 5, src: "/images/photos/seminaire-de-formation-ee76c6.jpg", title: "Rencontres partenaires", category: "Partenaires" },
-  { id: 6, src: "/images/photos/seminaire-de-formation-c8d126.jpg", title: "Atelier de formation", category: "Formation" },
-  { id: 7, src: "/images/photos/seminaire-de-formation-516e22.jpg", title: "Événement communautaire", category: "Communauté" },
-  { id: 8, src: "/images/photos/seminaire-de-formation-e40b99.jpg", title: "Réunion stratégique", category: "Équipe" },
-  { id: 9, src: "/images/photos/seminaire-de-formation-d08bc2.jpg", title: "Workshop pratique", category: "Formation" },
-  { id: 10, src: "/images/photos/accompagnement-client-c2b2cd.jpg", title: "Impact communautaire", category: "Communauté" },
-  { id: 11, src: "/images/photos/developpement-financier-910702.jpg", title: "Histoires de succès", category: "Services" },
-  { id: 12, src: "/images/photos/travail-d-equipe-finab-4e8605.jpg", title: "Conférence FINAB", category: "Partenaires" },
+  { id: 1, src: "/images/finab/seminaire-finab.jpg", alt: "Conférencier africain devant son public lors d'un séminaire", title: "Séminaire de formation", category: "Formation" },
+  { id: 2, src: "/images/finab/conseillere-financiere-a-domicile.jpg", alt: "Conseillère qui explique un document à une aînée et son fils", title: "Accompagnement client", category: "Services" },
+  { id: 3, src: "/images/finab/analyse-besoins-financiers.jpg", alt: "Mains de deux personnes qui analysent des graphiques financiers", title: "Développement financier", category: "Services" },
+  { id: 4, src: "/images/finab/collaboration-equipe-diversite.jpg", alt: "Équipe majoritairement africaine réunie autour d'une table", title: "Travail d'équipe FINAB", category: "Équipe" },
+  { id: 5, src: "/images/finab/partenariat-canada-afrique.jpg", alt: "Poignée de main entre deux partenaires d'affaires africains", title: "Rencontres partenaires", category: "Partenaires" },
+  { id: 6, src: "/images/finab/atelier-finances-personnelles.jpg", alt: "Formateur qui aide une participante à l'ordinateur", title: "Atelier de formation", category: "Formation" },
+  { id: 7, src: "/images/finab/moment-convivial-communaute.jpg", alt: "Grand repas en plein air entre amis de toutes origines", title: "Événement communautaire", category: "Communauté" },
+  { id: 8, src: "/images/finab/strategie-equipe-finab.jpg", alt: "Équipe devant un tableau de planification, vue sur la ville", title: "Réunion stratégique", category: "Équipe" },
+  { id: 9, src: "/images/finab/atelier-entrepreneuriat-feminin.jpg", alt: "Trois femmes africaines en atelier d'entrepreneuriat", title: "Workshop pratique", category: "Formation" },
+  { id: 10, src: "/images/finab/impact-communautaire-plantation.jpg", alt: "Femme et enfants africains qui plantent un arbre", title: "Impact communautaire", category: "Communauté" },
+  { id: 11, src: "/images/finab/developpement-petite-entreprise.jpg", alt: "Entrepreneur africain souriant devant son ordinateur dans son commerce", title: "Histoires de succès", category: "Services" },
+  { id: 12, src: "/images/finab/seance-de-formation.jpg", alt: "Séance de formation de futurs conseillers financiers", title: "Conférence FINAB", category: "Partenaires" },
 ];
 
 const categories = ["Tous", "Formation", "Services", "Équipe", "Partenaires", "Communauté"];
@@ -48,7 +48,7 @@ function Column({ items, y, onOpen, offset }: { items: Item[]; y: MotionValue<st
           >
             <Image
               src={item.src}
-              alt={item.title}
+              alt={item.alt}
               fill
               sizes="(max-width: 768px) 50vw, 25vw"
               quality={75}
@@ -165,7 +165,7 @@ export default function GallerySection() {
                 className="relative h-[70vh] w-full max-w-5xl overflow-hidden rounded-3xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <Image src={selectedImage.src} alt={selectedImage.title} fill sizes="(max-width: 1024px) 100vw, 1024px" quality={90} className="object-cover" />
+                <Image src={selectedImage.src} alt={selectedImage.alt} fill sizes="(max-width: 1024px) 100vw, 1024px" quality={90} className="object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6 md:p-10">
                   <span className="mb-3 inline-block rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">{selectedImage.category}</span>

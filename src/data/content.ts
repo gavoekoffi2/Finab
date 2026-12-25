@@ -346,43 +346,43 @@ export const aboutContent = {
 // Photos associées aux produits (réutilisées sur l'accueil, la page Produits et les Services)
 export const productImages: Record<string, { src: string; alt: string }> = {
   "education-financiere": {
-    src: "/images/photos/education-financiere-apprentissage-et-formation-14465d.jpg",
-    alt: "Éducation financière - Apprentissage et formation",
+    src: "/images/finab/education-financiere-couple.jpg",
+    alt: "Éducation financière – conseillère FINAB expliquant un budget à un couple",
   },
   "declarations-impots": {
-    src: "/images/photos/education-financiere-apprentissage-et-formation-eb4e97.jpg",
-    alt: "Déclarations d'impôts - Consultation professionnelle",
+    src: "/images/finab/declaration-impots-canada.jpg",
+    alt: "Déclaration d'impôts au Canada – consultation avec un spécialiste",
   },
   "formation-recrutement": {
-    src: "/images/photos/education-financiere-apprentissage-et-formation-eaa682.jpg",
-    alt: "Formation et recrutement - Équipe professionnelle",
+    src: "/images/finab/formation-professionnelle-adultes.jpg",
+    alt: "Formation et recrutement – adultes en formation professionnelle",
   },
   "assurance-vie": {
-    src: "/images/assurance-vie.jpg",
-    alt: "Assurance Vie - Famille africaine unie",
+    src: "/images/finab/assurance-vie-famille.jpg",
+    alt: "Assurance vie – une famille africaine protégée et sereine",
   },
   "assurance-sante": {
-    src: "/images/photos/assurance-vie-famille-africaine-unie-7b2b1f.jpg",
-    alt: "Assurance Santé - Soins médicaux de qualité",
+    src: "/images/finab/assurance-sante-famille-afrique.jpg",
+    alt: "Assurance santé en Afrique et en Haïti – médecin avec une mère et son enfant",
   },
   "micro-assurance": {
-    src: "/images/photos/assurance-vie-famille-africaine-unie-70af45.jpg",
-    alt: "Micro-assurance - Petits entrepreneurs africains",
+    src: "/images/finab/micro-assurance-commercante-afrique.jpg",
+    alt: "Micro-assurance – commerçante africaine dans sa boutique de tissus",
   },
   "assurance-voyage": {
     src: "/images/assurance-voyage.jpg",
     alt: "Assurance Voyage - Voyager en toute sérénité",
   },
   "epargne-investissement": {
-    src: "/images/photos/micro-assurance-petits-entrepreneurs-africains-ed53a2.jpg",
-    alt: "Épargne et investissement - Croissance financière",
+    src: "/images/finab/epargne-investissement-afrique.jpg",
+    alt: "Épargne et investissement en Afrique et en Haïti",
   },
 };
 
 // Photos des articles d'actualité
 export const newsImages: Record<string, string> = {
-  "education-financiere-2025": "/images/photos/actualite-finab-81824c.jpg",
-  "partenariat-afrique": "/images/photos/actualite-finab-40ddef.jpg",
-  "impots-canada-guide": "/images/photos/actualite-finab-9226e1.jpg",
-  "recrutement-international": "/images/photos/actualite-finab-c8c2a4.jpg",
+  "education-financiere-2025": "/images/finab/education-financiere-jeunes.jpg",
+  "partenariat-afrique": "/images/finab/croissance-entrepreneurs-africains.jpg",
+  "impots-canada-guide": "/images/finab/nouvel-arrivant-montreal.jpg",
+  "recrutement-international": "/images/finab/recrutement-services-financiers.jpg",
 };

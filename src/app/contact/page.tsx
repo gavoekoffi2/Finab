@@ -1,12 +1,19 @@
-import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbLd, pageMeta } from "@/lib/seo";
 import ContactPageClient from "./ContactPageClient";
 
-export const metadata: Metadata = {
-  title: "Contact",
+export const metadata = pageMeta({
+  title: "Contacter un conseiller FINAB à Montréal | Téléphone et WhatsApp",
   description:
-    "Contactez FINAB la solution par téléphone, email ou via notre formulaire. Trouvez un agent près de chez vous.",
-};
+    "Parlez à l’équipe FINAB à Montréal : +1 (263) 552-7737, WhatsApp, courriel ou formulaire en ligne. Canada, Afrique et Haïti.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
-  return <ContactPageClient />;
+  return (
+    <>
+      <JsonLd data={breadcrumbLd("Contact", "/contact")} />
+      <ContactPageClient />
+    </>
+  );
 }

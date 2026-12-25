@@ -2,10 +2,14 @@
 
 import { useRef } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import SplitText from "@/components/immersive/SplitText";
 import { useIntroStore } from "@/lib/introStore";
+import Stage from "@/components/three/Stage";
+
+const WaveField = dynamic(() => import("@/components/three/WaveField"), { ssr: false });
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -65,6 +69,9 @@ export default function PageHero({
       <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse at 15% 90%, ${glow}, transparent 55%)` }} />
       <div className="vignette" />
       <div className="film-grain" />
+      <motion.div className="absolute inset-x-0 bottom-0 h-[45%] [mask-image:linear-gradient(to_top,black_40%,transparent)]" style={{ y: contentY }}>
+        <Stage className="h-full w-full">{(visible) => <WaveField active={visible} blue={tone === "blue"} opacity={0.8} />}</Stage>
+      </motion.div>
 
       <motion.div style={{ y: contentY, opacity: contentOpacity }} className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-20 pt-40 md:pb-28">
         <motion.nav

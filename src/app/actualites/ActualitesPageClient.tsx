@@ -14,7 +14,7 @@ export default function ActualitesPageClient() {
         eyebrow="Actualités"
         title="Actualités"
         subtitle="Nos dernières nouvelles, articles et analyses"
-        image="/images/photos/education-financiere-2025-632640.jpg"
+        image="/images/finab/conference-finab-afrique-canada.jpg"
         imageAlt="Actualités FINAB"
       />
 
@@ -25,7 +25,7 @@ export default function ActualitesPageClient() {
             return (
               <article key={article.id} id={article.id} className="grid scroll-mt-28 items-center gap-10 md:grid-cols-2 md:gap-16">
                 <ParallaxImage
-                  src={newsImages[article.id] || "/images/photos/actualite-finab-81824c.jpg"}
+                  src={newsImages[article.id] || "/images/finab/education-financiere-jeunes.jpg"}
                   alt={article.title}
                   className={`aspect-[4/3] rounded-[2rem] shadow-[0_40px_90px_-40px_rgba(5,13,9,0.5)] ${reversed ? "md:order-2" : ""}`}
                 />

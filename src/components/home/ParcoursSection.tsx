@@ -2,96 +2,104 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import dynamic from "next/dynamic";
 import SectionHeading from "@/components/ui/SectionHeading";
+import SplitText from "@/components/immersive/SplitText";
+import Stage, { hasWebGL } from "@/components/three/Stage";
+import { getLenis } from "@/components/immersive/SmoothScroll";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+
+const Helix = dynamic(() => import("@/components/three/Helix"), { ssr: false });
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const DURATION = 4500;
 
 const parcoursImages = [
   {
-    src: "/images/photos/soutien-aux-enfants-b29685.jpg",
+    src: "/images/finab/soutien-aux-enfants-afrique.jpg", alt: "Enfants africains qui courent joyeusement sous les palmiers",
     title: "Soutien aux enfants",
     description: "Notre engagement pour l'avenir des enfants africains et haïtiens",
   },
   {
-    src: "/images/photos/soutien-aux-enfants-254137.jpg",
+    src: "/images/finab/retrouvailles-famille-espoir.jpg", alt: "Grand-mère enlacée par toute sa famille",
     title: "Espoir et résilience",
     description: "Accompagner les communautés vers un avenir meilleur",
   },
   {
-    src: "/images/photos/espoir-et-resilience-459175.jpg",
+    src: "/images/finab/education-pour-tous-afrique.jpg", alt: "Écoliers africains qui lèvent la main en classe",
     title: "Éducation pour tous",
     description: "L'éducation financière comme clé du développement",
   },
   {
-    src: "/images/photos/education-pour-tous-de93cc.jpg",
+    src: "/images/finab/solidarite-communautaire-village.jpg", alt: "Habitants d'un village réunis en cercle sous un grand arbre",
     title: "Solidarité communautaire",
     description: "Ensemble, nous construisons des ponts entre les continents",
   },
   {
-    src: "/images/photos/solidarite-communautaire-7f8100.jpg",
+    src: "/images/finab/conference-finab-afrique-canada.jpg", alt: "Panel de conférenciers africains et canadiens sur scène",
     title: "Leadership africain",
     description: "Des leaders engagés pour le changement",
   },
   {
-    src: "/images/photos/leadership-africain-625606.jpg",
+    src: "/images/finab/formation-professionnelle-adultes.jpg", alt: "Formatrice africaine qui anime un groupe d'adultes",
     title: "Formation professionnelle",
     description: "Développer les compétences pour l'autonomie financière",
   },
   {
-    src: "/images/photos/formation-professionnelle-242def.jpg",
+    src: "/images/finab/excellence-professionnelle-africaine.jpg", alt: "Professionnels africains en tenue de travail",
     title: "Excellence professionnelle",
     description: "FINAB au service de votre réussite",
   },
   {
-    src: "/images/photos/excellence-professionnelle-d9c6d9.jpg",
+    src: "/images/finab/conseil-financier-personnalise.jpg", alt: "Conseillère souriante avec un client aîné",
     title: "Accompagnement personnalisé",
     description: "Un suivi sur mesure pour chaque client",
   },
   {
-    src: "/images/photos/accompagnement-personnalise-326b1a.jpg",
+    src: "/images/finab/sourire-et-confiance-couple.jpg", alt: "Couple d'aînés africains souriants",
     title: "Sourire et confiance",
     description: "La satisfaction de nos clients, notre plus grande fierté",
   },
   {
-    src: "/images/photos/sourire-et-confiance-cba7b3.jpg",
+    src: "/images/finab/cooperative-villageoise-epargne.jpg", alt: "Femmes d'une coopérative d'épargne villageoise autour d'une table",
     title: "Villages et communautés",
     description: "Renforcer les communautés locales à travers la finance",
   },
   {
-    src: "/images/photos/villages-et-communautes-7978b2.jpg",
+    src: "/images/finab/education-des-jeunes-africains.jpg", alt: "Jeunes Africains qui étudient ensemble avec leurs ordinateurs",
     title: "Éducation des jeunes",
     description: "Investir dans la jeunesse pour un avenir durable",
   },
   {
-    src: "/images/photos/education-des-jeunes-cb1ad9.jpg",
+    src: "/images/finab/familles-haitiennes-unies.jpg", alt: "Famille haïtienne de trois générations devant une maison colorée",
     title: "Familles unies",
     description: "Protéger les familles avec des solutions adaptées",
   },
   {
-    src: "/images/photos/familles-unies-d58566.jpg",
+    src: "/images/finab/premiere-maison-famille.jpg", alt: "Jeunes parents avec leur bébé devant leur maison",
     title: "Protection familiale",
     description: "L'assurance au service de la tranquillité d'esprit",
   },
   {
-    src: "/images/photos/protection-familiale-1c7e00.jpg",
+    src: "/images/finab/reunion-communautaire.jpg", alt: "Réunion communautaire dans une grande salle",
     title: "Réunions communautaires",
     description: "Partager les connaissances et les ressources",
   },
   {
-    src: "/images/photos/reunions-communautaires-39c35b.jpg",
+    src: "/images/finab/sante-pour-tous-communaute.jpg", alt: "Soignantes africaines qui prennent la tension d'un aîné",
     title: "Santé pour tous",
     description: "Des solutions de santé accessibles à chacun",
   },
   {
-    src: "/images/photos/sante-pour-tous-ae042a.jpg",
+    src: "/images/finab/croissance-entrepreneurs-africains.jpg", alt: "Deux entrepreneurs agricoles africains dans leur serre",
     title: "Croissance financière",
     description: "Épargner et investir pour un avenir solide",
   },
 ];
 
-export default function ParcoursSection() {
+// Version sans 3D : diaporama (appareils sans WebGL ou animations réduites)
+function ParcoursSlider() {
   const [current, setCurrent] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [inView, setInView] = useState(false);
@@ -172,7 +180,7 @@ export default function ParcoursSection() {
               >
                 <Image
                   src={item.src}
-                  alt={item.title}
+                  alt={item.alt}
                   fill
                   sizes="(max-width: 1280px) 100vw, 1280px"
                   quality={85}
@@ -259,4 +267,108 @@ export default function ParcoursSection() {
       </div>
     </section>
   );
+}
+
+const images = parcoursImages.map((item) => item.src);
+
+// Version 3D : le visiteur descend une spirale de photos en défilant.
+function ParcoursHelix() {
+  const ref = useRef<HTMLElement>(null);
+  const [current, setCurrent] = useState(0);
+  const lite = useMediaQuery("(max-width: 1023px)");
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const bar = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    setCurrent(Math.min(parcoursImages.length - 1, Math.max(0, Math.round(p * (parcoursImages.length - 1)))));
+  });
+
+  const goTo = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const index = Math.min(parcoursImages.length - 1, Math.max(0, i));
+    const start = el.getBoundingClientRect().top + window.scrollY;
+    const target = start + ((el.offsetHeight - window.innerHeight) * index) / (parcoursImages.length - 1);
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(target, { duration: 1.2 });
+    else window.scrollTo({ top: target, behavior: "smooth" });
+  };
+
+  const item = parcoursImages[current];
+
+  return (
+    <section ref={ref} className="relative bg-ink text-white" style={{ height: `${parcoursImages.length * 42 + 100}vh` }}>
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_65%_50%,rgba(22,163,74,0.2),transparent_60%)]" />
+        <Stage className="absolute inset-0">{(visible) => <Helix images={images} progress={scrollYProgress} active={visible} lite={lite} />}</Stage>
+        <div className="film-grain" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink via-transparent to-ink lg:bg-gradient-to-r lg:from-ink lg:via-ink/25 lg:to-transparent" />
+
+        <div className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-between px-6 pb-44 pt-24 md:pb-28 lg:pb-28 lg:pt-32">
+          <div className="max-w-md">
+            <span className="eyebrow mb-4 text-primary-light">Notre Parcours</span>
+            <SplitText
+              text="Le chemin de la réussite"
+              highlight={["réussite"]}
+              className="text-3xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-4xl lg:text-6xl"
+            />
+            <p className="mt-4 hidden text-lg text-white/60 lg:block">
+              Revivez les moments forts de FINAB la solution à travers notre parcours en images
+            </p>
+          </div>
+
+          <div className="flex items-end justify-between gap-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current}
+                initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -18, filter: "blur(10px)" }}
+                transition={{ duration: 0.4, ease: EASE }}
+                className="max-w-lg"
+              >
+                <span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary-light">
+                  {String(current + 1).padStart(2, "0")} / {String(parcoursImages.length).padStart(2, "0")}
+                </span>
+                <h3 className="mt-3 text-3xl font-bold tracking-[-0.03em] md:text-5xl">{item.title}</h3>
+                <p className="mt-2 max-w-sm text-sm text-white/70 md:text-lg">{item.description}</p>
+              </motion.div>
+            </AnimatePresence>
+            <div className="pointer-events-auto hidden gap-3 md:flex">
+              <button
+                onClick={() => goTo(current - 1)}
+                className="glass flex h-14 w-14 cursor-pointer items-center justify-center rounded-full text-2xl transition-all hover:bg-white hover:text-ink"
+                aria-label="Précédent"
+              >
+                ‹
+              </button>
+              <button
+                onClick={() => goTo(current + 1)}
+                className="glass flex h-14 w-14 cursor-pointer items-center justify-center rounded-full text-2xl transition-all hover:bg-white hover:text-ink"
+                aria-label="Suivant"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10">
+          <motion.div className="h-full bg-gradient-to-r from-primary-light via-primary to-accent" style={{ width: bar }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+let webgl: boolean | null = null;
+
+export default function ParcoursSection() {
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const [supported, setSupported] = useState(true);
+  useEffect(() => {
+    webgl ??= hasWebGL();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la prise en charge n'est connue que dans le navigateur
+    setSupported(webgl);
+  }, []);
+  return reduced || !supported ? <ParcoursSlider /> : <ParcoursHelix />;
 }

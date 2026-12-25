@@ -1,21 +1,17 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import BookingForm from "./BookingForm";
 import Reveal from "@/components/immersive/Reveal";
+import { pageMeta } from "@/lib/seo";
 import "./opportunite.css";
 
-export const metadata: Metadata = {
-  title: "Recrutement de conseillers financiers | FINAB",
+export const metadata = pageMeta({
+  title: "Devenir conseiller financier au Canada | Recrutement FINAB",
   description:
-    "FINAB recrute des conseillers financiers au Canada. Découvrez les conditions, le parcours de formation et soumettez votre candidature.",
-  openGraph: {
-    title: "Rejoignez FINAB comme conseiller financier",
-    description:
-      "Soumettez votre candidature pour découvrir notre parcours de recrutement, de formation et de permis.",
-    images: ["/images/team/partner-opportunity.jpg"],
-  },
-};
+    "FINAB recrute des conseillers financiers au Canada. Conditions, formation encadrée, examen et permis : découvrez le parcours et soumettez votre candidature.",
+  path: "/opportunite-assurance",
+  image: "/images/team/partner-opportunity.jpg",
+});
 
 const requirements = [
   {

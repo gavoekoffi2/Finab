@@ -53,7 +53,7 @@ export default function QuizSection() {
             highlight={["convient"]}
           />
           <ParallaxImage
-            src="/images/photos/pourquoi-choisir-finab-193088.jpg"
+            src="/images/finab/choisir-son-service-financier.jpg"
             alt="Trouver la solution FINAB adaptée"
             className="hidden aspect-[16/10] rounded-[2rem] lg:block"
           />

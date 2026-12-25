@@ -1,12 +1,21 @@
-import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbLd, pageMeta, productsLd } from "@/lib/seo";
 import ProduitsPageClient from "./ProduitsPageClient";
 
-export const metadata: Metadata = {
-  title: "Nos Produits",
+export const metadata = pageMeta({
+  title: "Impôts, assurance vie, épargne et micro-assurance | FINAB",
   description:
-    "Découvrez nos produits et services : éducation financière, déclarations d'impôts, formation, assurances vie et santé, micro-assurance, épargne et investissement.",
-};
+    "Au Canada : éducation financière, déclarations d’impôts, formation et recrutement. En Afrique et en Haïti : assurance vie, santé, voyage, micro-assurance et épargne.",
+  path: "/produits",
+  image: "/images/finab/croissance-entrepreneurs-africains.jpg",
+});
 
 export default function ProduitsPage() {
-  return <ProduitsPageClient />;
+  return (
+    <>
+      <JsonLd data={breadcrumbLd("Nos Produits", "/produits")} />
+      <JsonLd data={productsLd} />
+      <ProduitsPageClient />
+    </>
+  );
 }

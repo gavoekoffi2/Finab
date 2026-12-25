@@ -1,15 +1,23 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
+
+// Pages publiques à proposer aux moteurs. Changer `UPDATED` seulement quand le contenu change vraiment.
+const UPDATED = "2026-12-25";
+const PATHS = [
+  "",
+  "/produits",
+  "/services",
+  "/analyse-besoins-financiers",
+  "/coordination-medicale",
+  "/programme-futurs-conseillers",
+  "/opportunite-assurance",
+  "/afrique/recrutement",
+  "/a-propos",
+  "/actualites",
+  "/contact",
+  "/reclamations",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://finablasolution.com";
-
-  return [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: "weekly", priority: 1 },
-    { url: `${baseUrl}/produits`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
-    { url: `${baseUrl}/services`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
-    { url: `${baseUrl}/a-propos`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${baseUrl}/actualites`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
-    { url: `${baseUrl}/reclamations`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.5 },
-  ];
+  return PATHS.map((path) => ({ url: `${SITE_URL}${path}`, lastModified: UPDATED }));
 }

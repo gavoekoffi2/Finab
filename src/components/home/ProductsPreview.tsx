@@ -7,6 +7,7 @@ import { motion, useMotionValue, useScroll, useTransform, type MotionValue } fro
 import SectionHeading from "@/components/ui/SectionHeading";
 import SplitText from "@/components/immersive/SplitText";
 import Button from "@/components/ui/Button";
+import Tilt from "@/components/ui/Tilt";
 import { productsCanada, productsAfrica, productImages } from "@/data/content";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -34,13 +35,15 @@ function StackCard({
 }) {
   const targetScale = stacked ? 1 - (total - index) * 0.05 : 1;
   const scale = useTransform(progress, [index / total, 1], [1, targetScale]);
+  // La carte recouverte bascule vers l'arrière, comme un dossier qu'on range
+  const rotateX = useTransform(progress, [index / total, 1], [0, -(total - index) * 2.2]);
   const img = productImages[product.id];
   const theme = cardThemes[index % cardThemes.length];
 
   return (
     <div className="mb-6 md:sticky md:top-0 md:mb-0 md:flex md:h-screen md:items-center">
       <motion.article
-        style={{ scale, top: stacked ? `calc(-4vh + ${index * 28}px)` : undefined }}
+        style={{ scale, rotateX: stacked ? rotateX : 0, transformPerspective: 1600, top: stacked ? `calc(-4vh + ${index * 28}px)` : undefined }}
         initial={{ opacity: 0, y: 80 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
@@ -60,8 +63,8 @@ function StackCard({
             <span className={`absolute left-5 top-5 rounded-full px-3 py-1 text-xs font-semibold ${theme.tag}`}>Canada</span>
           </div>
         )}
-        <div className="flex flex-col justify-center p-8 md:p-12 lg:p-16">
-          <span className="font-display text-6xl font-light opacity-30 md:text-8xl">{String(index + 1).padStart(2, "0")}</span>
+        <div className="flex flex-col justify-center p-8 md:p-12 lg:p-16 short:py-6">
+          <span className="font-display text-6xl font-light opacity-30 md:text-8xl short:text-6xl">{String(index + 1).padStart(2, "0")}</span>
           <h3 className="mt-4 text-3xl font-bold tracking-[-0.03em] md:text-5xl">{product.title}</h3>
           <p className={`mt-5 max-w-md text-base leading-relaxed md:text-lg ${theme.muted}`}>{product.description}</p>
           <ul className="mt-6 space-y-2.5">
@@ -108,9 +111,39 @@ function CanadaStack() {
   );
 }
 
+// Défilement en éventail 3D : chaque carte pivote selon sa distance au centre de l'écran.
+function CoverflowItem({ progress, enabled, children }: { progress: MotionValue<number>; enabled: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const place = useMotionValue(0);
+  useEffect(() => {
+    if (!enabled) {
+      place.set(0);
+      return;
+    }
+    const update = () => {
+      const r = ref.current?.getBoundingClientRect();
+      if (r) place.set(Math.max(-1.2, Math.min(1.2, (r.left + r.width / 2) / window.innerWidth - 0.5)));
+    };
+    const id = requestAnimationFrame(update);
+    const stop = progress.on("change", () => requestAnimationFrame(update));
+    return () => {
+      cancelAnimationFrame(id);
+      stop();
+    };
+  }, [enabled, place, progress]);
+  const rotateY = useTransform(place, [-0.7, 0, 0.7], [34, 0, -34]);
+  const z = useTransform(place, [-0.7, 0, 0.7], [-160, 40, -160]);
+  return (
+    <div ref={ref} className="flex-shrink-0">
+      <motion.div style={enabled ? { rotateY, z, transformPerspective: 1300 } : undefined}>{children}</motion.div>
+    </div>
+  );
+}
+
 function AfricaCard({ product, index }: { product: (typeof productsAfrica)[number]; index: number }) {
   const img = productImages[product.id];
   return (
+    <Tilt max={7}>
     <Link
       href={`/produits#${product.id}`}
       data-cursor="Détails"
@@ -143,6 +176,7 @@ function AfricaCard({ product, index }: { product: (typeof productsAfrica)[numbe
         </div>
       </div>
     </Link>
+    </Tilt>
   );
 }
 
@@ -214,7 +248,9 @@ function AfricaHorizontal() {
           }`}
         >
           {productsAfrica.map((product, i) => (
-            <AfricaCard key={product.id} product={product} index={i} />
+            <CoverflowItem key={product.id} progress={scrollYProgress} enabled={isDesktop}>
+              <AfricaCard product={product} index={i} />
+            </CoverflowItem>
           ))}
           <div className="flex h-[62vh] max-h-[560px] min-h-[420px] w-[78vw] flex-shrink-0 snap-center flex-col items-center justify-center gap-6 rounded-[2rem] border border-white/10 text-center sm:w-[360px]">
             <p className="display-italic px-8 text-3xl text-white/80">Une solution pour chaque besoin</p>

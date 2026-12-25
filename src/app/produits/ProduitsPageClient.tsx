@@ -29,7 +29,7 @@ export default function ProduitsPageClient() {
         title="Nos Produits & Services"
         highlight={["Services"]}
         subtitle="Des solutions adaptées à vos besoins, que vous soyez au Canada, en Afrique ou en Haïti"
-        image="/images/photos/micro-assurance-petits-entrepreneurs-africains-ed53a2.jpg"
+        image="/images/finab/croissance-entrepreneurs-africains.jpg"
         imageAlt="Épargne et croissance financière"
       />
 

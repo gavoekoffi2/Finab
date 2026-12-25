@@ -8,6 +8,7 @@ import { motion, AnimatePresence, useMotionValueEvent, useScroll } from "framer-
 import { navigation, siteConfig } from "@/data/content";
 import { PhoneIcon, WhatsAppIcon, MailIcon } from "@/components/ui/Icons";
 import { getLenis } from "@/components/immersive/SmoothScroll";
+import SoundToggle from "@/components/immersive/SoundToggle";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -62,7 +63,7 @@ export default function Header() {
         <div
           className={`relative hidden overflow-hidden text-xs text-white/70 transition-all duration-500 md:block ${isScrolled ? "max-h-0 opacity-0" : "max-h-12 opacity-100"}`}
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-2.5">
+          <div className="mx-auto flex max-w-[88rem] items-center justify-between px-6 py-2.5">
             <div className="flex items-center gap-6">
               <a href={`tel:${siteConfig.phone}`} className="flex items-center gap-1.5 transition-colors hover:text-white">
                 <PhoneIcon className="h-3.5 w-3.5" />
@@ -90,9 +91,9 @@ export default function Header() {
         </div>
 
         {/* Barre principale : transparente puis capsule flottante en verre */}
-        <div className={`relative mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "mt-3 max-w-7xl px-3 md:px-4" : "max-w-7xl px-4 md:px-6"}`}>
+        <div className={`relative mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${isScrolled ? "mt-3 max-w-[88rem] px-3 md:px-4" : "max-w-[88rem] px-4 md:px-6"}`}>
           <div
-            className={`flex items-center justify-between gap-4 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`flex items-center justify-between gap-3 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isScrolled ? "glass-dark h-16 rounded-full pl-3 pr-2 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]" : "h-20"
             }`}
           >
@@ -121,7 +122,7 @@ export default function Header() {
                     href={item.href}
                     onMouseEnter={() => setHoveredItem(item.href)}
                     onMouseLeave={() => setHoveredItem(null)}
-                    className={`relative rounded-full px-3 py-2 text-[13px] font-medium transition-colors duration-300 ${
+                    className={`relative whitespace-nowrap rounded-full px-2.5 py-2 text-[12.5px] font-medium 2xl:px-3 2xl:text-[13px] transition-colors duration-300 ${
                       isActive ? "text-white" : "text-white/70 hover:text-white"
                     }`}
                   >
@@ -145,7 +146,8 @@ export default function Header() {
               })}
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
+              <SoundToggle />
               <a
                 href={siteConfig.whatsapp}
                 target="_blank"
@@ -157,7 +159,7 @@ export default function Header() {
               </a>
               <Link
                 href="/contact"
-                className="group hidden items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-10px_rgba(220,38,38,0.8)] transition-all duration-500 hover:bg-accent-light md:inline-flex"
+                className="group hidden items-center gap-2 whitespace-nowrap rounded-full bg-accent px-5 py-3 text-sm xl:hidden min-[1400px]:inline-flex! font-semibold text-white shadow-[0_10px_30px_-10px_rgba(220,38,38,0.8)] transition-all duration-500 hover:bg-accent-light md:inline-flex"
               >
                 Nous contacter
                 <svg className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

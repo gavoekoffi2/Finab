@@ -1,0 +1,31 @@
+# FINAB la solution
+
+> Entreprise de services financiers et d'accompagnement établie à Montréal (Québec, Canada), au service des familles du Canada, d'Afrique et d'Haïti. Fondée par Abraham Koffi AKPOBI. Langue du site : français.
+
+FINAB n'offre pas les mêmes services partout :
+
+- Au Canada : éducation financière, déclarations d'impôts, formation et recrutement.
+- En Afrique et en Haïti : assurance vie, assurance santé, micro-assurance, assurance voyage, épargne et investissement.
+- Pour les patients d'Afrique centrale et de l'Ouest : coordination médicale vers le Canada (dossier, spécialistes, logistique, assurance, suivi).
+
+Le site ne publie pas de tarifs. Aucun conseil personnalisé n'est donné en ligne : un conseiller étudie chaque situation.
+
+## Pages principales
+
+- [Produits](https://finablasolution.cloud/produits): description de chaque service au Canada, en Afrique et en Haïti
+- [Demander un service](https://finablasolution.cloud/services): espace client et demandes d'accompagnement
+- [Analyse des besoins financiers](https://finablasolution.cloud/analyse-besoins-financiers): déroulé de l'ABF, préparation avec l'assistante vocale, questions fréquentes
+- [Coordination médicale](https://finablasolution.cloud/coordination-medicale): étapes pour se faire soigner au Canada
+- [À propos](https://finablasolution.cloud/a-propos): histoire, mission et fondateur
+- [Actualités](https://finablasolution.cloud/actualites)
+
+## Carrières
+
+- [Programme Futurs conseillers](https://finablasolution.cloud/programme-futurs-conseillers): préparation au permis en assurance de personnes
+- [Devenir conseiller financier](https://finablasolution.cloud/opportunite-assurance): conditions et candidature
+- [FINAB Afrique](https://finablasolution.cloud/afrique/recrutement): projet de recrutement en Afrique
+
+## Contact
+
+- [Contact](https://finablasolution.cloud/contact): +1 (263) 552-7737, info@finablasolution.cloud, WhatsApp au même numéro
+- [Réclamations](https://finablasolution.cloud/reclamations): réponse sous 48 h

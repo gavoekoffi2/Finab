@@ -38,7 +38,7 @@ export default function NewsSection() {
             <Link href={`/actualites#${featured.id}`} className="group block" data-cursor="Lire">
               <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem]">
                 <Image
-                  src={newsImages[featured.id] || "/images/photos/actualite-finab-81824c.jpg"}
+                  src={newsImages[featured.id] || "/images/finab/education-financiere-jeunes.jpg"}
                   alt={featured.title}
                   fill
                   sizes="(max-width: 1024px) 100vw, 60vw"
@@ -64,7 +64,7 @@ export default function NewsSection() {
                 <Link href={`/actualites#${article.id}`} className="group flex gap-5 py-6 first:pt-0">
                   <div className="relative h-24 w-28 flex-shrink-0 overflow-hidden rounded-2xl md:h-28 md:w-36">
                     <Image
-                      src={newsImages[article.id] || "/images/photos/actualite-finab-81824c.jpg"}
+                      src={newsImages[article.id] || "/images/finab/education-financiere-jeunes.jpg"}
                       alt={article.title}
                       fill
                       sizes="150px"

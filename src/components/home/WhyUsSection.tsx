@@ -8,6 +8,7 @@ import ScrollWords from "@/components/immersive/ScrollWords";
 import { whyUs, aboutContent } from "@/data/content";
 import { GlobeIcon, UsersIcon, ShieldIcon, AwardIcon } from "@/components/ui/Icons";
 import Button from "@/components/ui/Button";
+import Tilt from "@/components/ui/Tilt";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -19,10 +20,10 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const whyUsImages = [
-  "/images/photos/pourquoi-choisir-finab-9711c4.jpg",
-  "/images/photos/pourquoi-choisir-finab-4018e2.jpg",
-  "/images/photos/pourquoi-choisir-finab-d43fda.jpg",
-  "/images/photos/pourquoi-choisir-finab-5c53e5.jpg",
+  "/images/finab/canada-afrique-haiti-voyage.jpg",
+  "/images/finab/accompagnement-financier-jeune-famille.jpg",
+  "/images/finab/mains-unies-solidarite.jpg",
+  "/images/finab/excellence-professionnelle-africaine.jpg",
 ];
 
 // Appel à l'action : la photo s'agrandit jusqu'à remplir tout l'écran pendant le défilement.
@@ -76,7 +77,7 @@ export default function WhyUsSection() {
     <section className="relative bg-ink text-white">
       <div className="relative overflow-hidden py-28 md:py-36">
         <div className="absolute inset-0 opacity-[0.07]">
-          <Image src="/images/photos/pourquoi-choisir-finab-6a68c6.jpg" alt="" fill sizes="100vw" className="object-cover" />
+          <Image src="/images/finab/communaute-africaine-haitienne-canada.jpg" alt="" fill sizes="100vw" className="object-cover" />
         </div>
         <div className="film-grain" />
         <div className="breathe absolute left-0 top-1/4 h-80 w-80 rounded-full bg-primary/20 blur-[120px]" />
@@ -101,8 +102,8 @@ export default function WhyUsSection() {
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 1.1, delay: i * 0.12, ease: EASE }}
                   style={{ transformPerspective: 1000 }}
-                  className="glow-border group relative h-[420px] overflow-hidden rounded-[2rem] bg-ink-3"
                 >
+                <Tilt className="glow-border group h-[420px] overflow-hidden rounded-[2rem] bg-ink-3">
                   <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
                     <Image
                       src={whyUsImages[i]}
@@ -125,6 +126,7 @@ export default function WhyUsSection() {
                       <p className="mt-3 text-sm leading-relaxed text-white/65">{item.description}</p>
                     </div>
                   </div>
+                </Tilt>
                 </motion.article>
               );
             })}

@@ -127,7 +127,7 @@ export default function ServicesPageClient() {
         title="Services & Espace Client"
         highlight={["Client"]}
         subtitle="Consultez nos services, faites une demande, suivez vos dossiers et échangez avec notre équipe"
-        image="/images/photos/partenariat-afrique-620699.jpg"
+        image="/images/finab/services-financiers-poignee-de-main.jpg"
         imageAlt="Accompagnement d'un client FINAB"
       />
 

@@ -9,7 +9,11 @@ import SmoothScroll from "@/components/immersive/SmoothScroll";
 import IntroLoader from "@/components/immersive/IntroLoader";
 import CustomCursor from "@/components/immersive/CustomCursor";
 import ScrollProgress from "@/components/immersive/ScrollProgress";
+import AmbientMusic from "@/components/immersive/AmbientMusic";
+import VoiceAssistant from "@/components/assistant/VoiceAssistant";
 import MotionProvider from "@/components/immersive/MotionProvider";
+import JsonLd from "@/components/JsonLd";
+import { organizationLd, SITE_URL } from "@/lib/seo";
 
 const inter = localFont({
   src: [
@@ -45,23 +49,9 @@ export const metadata: Metadata = {
   },
   description:
     "FINAB la solution – Éducation financière, assurances, déclarations d'impôts, formation et recrutement au Canada, en Afrique et en Haïti. La résurrection financière au service de votre avenir.",
-  keywords: [
-    "FINAB",
-    "éducation financière",
-    "assurance",
-    "déclaration impôts Canada",
-    "recrutement",
-    "formation",
-    "Afrique",
-    "Haïti",
-    "Canada",
-    "services financiers",
-    "micro-assurance",
-    "assurance vie",
-  ],
   authors: [{ name: "FINAB la solution" }],
   creator: "FINAB la solution",
-  metadataBase: new URL("https://finablasolution.cloud"),
+  metadataBase: new URL(SITE_URL),
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -74,8 +64,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "fr_FR",
-    url: "https://finablasolution.cloud",
+    locale: "fr_CA",
+    url: SITE_URL,
     siteName: "FINAB la solution",
     title: "FINAB la solution – La résurrection financière",
     description:
@@ -107,7 +97,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="fr-CA" className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <noscript>
@@ -115,6 +105,7 @@ export default function RootLayout({
         </noscript>
       </head>
       <body className="antialiased font-sans">
+        <JsonLd data={organizationLd} />
         <MotionProvider>
           <IntroLoader />
           <SmoothScroll />
@@ -124,6 +115,8 @@ export default function RootLayout({
           <Footer />
           <StickyBar />
           <Chatbot />
+          <VoiceAssistant />
+          <AmbientMusic />
           <CustomCursor />
         </MotionProvider>
       </body>

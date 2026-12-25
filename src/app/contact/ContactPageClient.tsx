@@ -34,8 +34,8 @@ export default function ContactPageClient() {
         title="Contactez-nous"
         highlight={["Contactez-nous"]}
         subtitle="Nous sommes à votre écoute. N'hésitez pas à nous contacter pour toute question."
-        image="/images/photos/assurance-vie-famille-africaine-unie-7b2b1f.jpg"
-        imageAlt="Des mains qui se tiennent – FINAB à votre écoute"
+        image="/images/finab/contacter-finab.jpg"
+        imageAlt="Cliente souriante au téléphone – FINAB à votre écoute"
       />
 
       <section className="bg-cream py-24 md:py-32">

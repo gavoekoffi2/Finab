@@ -40,7 +40,7 @@ export default function ReclamationsPageClient() {
         eyebrow="Réclamations"
         title="Réclamations"
         subtitle="Nous prenons vos préoccupations au sérieux. Soumettez votre réclamation et nous la traiterons rapidement."
-        image="/images/photos/impots-au-canada-37955e.jpg"
+        image="/images/finab/ecoute-clients-finab.jpg"
         imageAlt="Traitement d'une réclamation"
       />
 

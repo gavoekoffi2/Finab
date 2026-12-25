@@ -1,12 +1,20 @@
-import type { Metadata } from "next";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbLd, pageMeta } from "@/lib/seo";
 import ServicesPageClient from "./ServicesPageClient";
 
-export const metadata: Metadata = {
-  title: "Services & Espace Client",
+export const metadata = pageMeta({
+  title: "Demander un accompagnement financier | FINAB la solution",
   description:
-    "Accédez à nos services, demandez un accompagnement, suivez vos demandes et échangez avec l'équipe FINAB.",
-};
+    "Demandez un service FINAB en ligne : éducation financière, déclaration d’impôts, assurance, formation ou recrutement. Suivez votre demande et échangez avec l’équipe.",
+  path: "/services",
+  image: "/images/finab/service-client-finab.jpg",
+});
 
 export default function ServicesPage() {
-  return <ServicesPageClient />;
+  return (
+    <>
+      <JsonLd data={breadcrumbLd("Services", "/services")} />
+      <ServicesPageClient />
+    </>
+  );
 }

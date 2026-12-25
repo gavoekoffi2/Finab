@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import {
   motion,
   AnimatePresence,
@@ -14,6 +15,9 @@ import Button from "@/components/ui/Button";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { siteConfig } from "@/data/content";
 import { useIntroStore } from "@/lib/introStore";
+import Stage from "@/components/three/Stage";
+
+const WaveField = dynamic(() => import("@/components/three/WaveField"), { ssr: false });
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const SLIDE_DURATION = 7000;
@@ -169,11 +173,15 @@ export default function HeroSection() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,rgba(22,163,74,0.25),transparent_55%)]" />
       <div className="vignette" />
       <div className="pointer-events-none absolute inset-0 overflow-hidden"><div className="film-grain" /></div>
+      {/* Mer de lumière en 3D, limitée au bas de l'écran pour laisser les photos visibles */}
+      <motion.div className="absolute inset-x-0 bottom-0 h-[46%] [mask-image:linear-gradient(to_top,black_45%,transparent)]" style={{ y: contentY }}>
+        <Stage className="h-full w-full [mask-image:linear-gradient(to_right,rgba(0,0,0,0.3),black_60%)]">{(visible) => <WaveField active={visible} />}</Stage>
+      </motion.div>
       <motion.div className="absolute inset-0 bg-ink" style={{ opacity: shade }} />
 
       {/* Contenu */}
       <motion.div
-        className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-6 pb-28 pt-28 md:pb-24 md:pt-40"
+        className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-6 pb-28 pt-28 md:pb-24 md:pt-40 short:pb-6 short:pt-32"
         style={{ y: contentY, opacity: contentOpacity, x: contentX }}
       >
         <div className="max-w-3xl">
@@ -181,7 +189,7 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={introDone ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
-            className="glass mb-6 inline-flex items-center gap-2.5 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/90"
+            className="glass mb-6 short:mb-3 inline-flex items-center gap-2.5 rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/90"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-light opacity-75" />
@@ -190,7 +198,7 @@ export default function HeroSection() {
             Canada &bull; Afrique &bull; Haïti
           </motion.span>
 
-          <h1 className="mb-6" aria-label={siteConfig.name}>
+          <h1 className="mb-6 short:mb-3" aria-label={siteConfig.name}>
             <span className="block overflow-hidden" aria-hidden="true">
               <span className="flex">
                 {title[0].split("").map((char, i) => (
@@ -199,7 +207,7 @@ export default function HeroSection() {
                     initial={{ y: "110%" }}
                     animate={introDone ? { y: "0%" } : {}}
                     transition={{ duration: 1.1, delay: 0.2 + i * 0.06, ease: EASE }}
-                    className={`inline-block text-[clamp(4.5rem,min(24vw,19vh),11rem)] font-black leading-[0.82] tracking-[-0.06em] ${i === 3 ? "text-accent-light" : ""}`}
+                    className={`inline-block text-[clamp(4.5rem,min(24vw,19vh),11rem)] short:text-[15vh] font-black leading-[0.82] tracking-[-0.06em] ${i === 3 ? "text-accent-light" : ""}`}
                   >
                     {char}
                   </motion.span>
@@ -211,7 +219,7 @@ export default function HeroSection() {
                 initial={{ y: "110%" }}
                 animate={introDone ? { y: "0%" } : {}}
                 transition={{ duration: 1.1, delay: 0.55, ease: EASE }}
-                className="display-italic text-gradient-brand inline-block pr-3 text-[clamp(3rem,min(14vw,11.5vh),7rem)] leading-[1]"
+                className="display-italic text-gradient-brand inline-block pr-3 text-[clamp(3rem,min(14vw,11.5vh),7rem)] short:text-[9.5vh] leading-[1]"
               >
                 {title.slice(1).join(" ")}
               </motion.span>
@@ -238,14 +246,14 @@ export default function HeroSection() {
                 {scene.sub}
               </motion.p>
             </AnimatePresence>
-            <p className="mb-7 text-sm italic text-white/55 md:mb-9">&ldquo;{siteConfig.tagline}&rdquo;</p>
+            <p className="mb-7 text-sm italic text-white/55 md:mb-9 short:mb-5">&ldquo;{siteConfig.tagline}&rdquo;</p>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={introDone ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 1, delay: 0.95, ease: EASE }}
-            className="mb-8 flex flex-wrap gap-3 md:mb-10 md:gap-4"
+            className="mb-8 flex flex-wrap gap-3 md:mb-10 md:gap-4 short:mb-5"
           >
             <Button href="/contact" variant="accent" size="lg">
               Nous contacter
@@ -262,7 +270,7 @@ export default function HeroSection() {
             initial={{ opacity: 0 }}
             animate={introDone ? { opacity: 1 } : {}}
             transition={{ duration: 1, delay: 1.15 }}
-            className="hidden gap-8 border-t border-white/15 pt-6 sm:flex md:gap-12"
+            className="hidden gap-8 border-t border-white/15 pt-6 sm:flex md:gap-12 short:pt-4"
           >
             {heroStats.map((stat) => (
               <AnimatedCounter
