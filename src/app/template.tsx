@@ -1,18 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 let firstRender = true;
 
 // Transition entre les pages : un rideau aux couleurs FINAB balaie l'écran.
 export default function Template({ children }: { children: React.ReactNode }) {
-  const [animate] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const value = !firstRender;
+  const [animate] = useState(() => typeof window !== "undefined" && !firstRender);
+
+  // Noté après l'affichage : React peut recommencer le premier rendu sur une connexion lente
+  useEffect(() => {
     firstRender = false;
-    return value;
-  });
+  }, []);
 
   return (
     <>
