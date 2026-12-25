@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // En production, les fichiers du site ont leur propre chemin : l'ancien conteneur garde /_next/static pour l'administration
+  assetPrefix: process.env.FINAB_ASSET_PREFIX || undefined,
   async rewrites() {
     return [
       { source: "/afrique/recrutement", destination: "/finab-afrique/index.html" },

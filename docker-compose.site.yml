@@ -1,0 +1,55 @@
+# Nouveau site public, à côté du conteneur « finablasolution » qui garde la page Afrique,
+# les paiements, les avis, les rendez-vous et l'administration (avec leurs données).
+# Retour en arrière : arrêter ce projet, l'ancien site répond aussitôt à sa place.
+services:
+  site:
+    image: node:22-slim
+    container_name: finab-site
+    restart: unless-stopped
+    working_dir: /srv
+    mem_limit: 3g
+    cpus: 1.5
+    environment:
+      FINAB_COMMIT: "${FINAB_COMMIT}"
+      FINAB_ASSET_PREFIX: /site
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - finab-site:/srv
+    command:
+      - bash
+      - -ec
+      - |
+        dir=/srv/$$FINAB_COMMIT
+        if [ ! -f $$dir/.pret ]; then
+          rm -rf $$dir && mkdir -p $$dir
+          node -e "fetch('https://codeload.github.com/gavoekoffi2/Finab/tar.gz/'+process.env.FINAB_COMMIT).then(async r=>{if(!r.ok)throw new Error('GitHub '+r.status);require('fs').writeFileSync('/tmp/site.tgz',Buffer.from(await r.arrayBuffer()))})"
+          tar xzf /tmp/site.tgz -C $$dir --strip-components=1
+          cd $$dir
+          npm ci --no-audit --no-fund
+          npm run build
+          touch .pret
+        fi
+        cd $$dir
+        node -e "fetch('https://abf.finablasolution.cloud/health').then(r=>console.log('Outil ABF :',r.status)).catch(e=>console.log('Outil ABF injoignable :',e.message))"
+        exec npx next start -p 3000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 15m
+    networks: [web]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.finab-site.rule=(Host(`finablasolution.cloud`) || Host(`www.finablasolution.cloud`)) && (Path(`/api/abf`) || !PathRegexp(`^/(api|admin|afrique|finab-afrique|_next/static)(/|$$)`))
+      - traefik.http.routers.finab-site.priority=1000
+      - traefik.http.routers.finab-site.entrypoints=websecure
+      - traefik.http.routers.finab-site.tls.certresolver=letsencrypt
+      - traefik.http.services.finab-site.loadbalancer.server.port=3000
+
+networks:
+  web:
+    external: true
+
+volumes:
+  finab-site:
