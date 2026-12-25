@@ -1,0 +1,45 @@
+# Étape 1 d'une mise en ligne : prépare une version à côté du site, sans l'interrompre.
+# Étape 2 : relancer docker-compose.site.yml avec le même FINAB_COMMIT (bascule en quelques secondes).
+services:
+  prepare:
+    image: node:22-slim
+    container_name: finab-prepare
+    restart: "no"
+    mem_limit: 2500m
+    cpus: 1.5
+    environment:
+      FINAB_COMMIT: "${FINAB_COMMIT}"
+      FINAB_ASSET_PREFIX: /site
+      NEXT_TELEMETRY_DISABLED: "1"
+      npm_config_cache: /tmp/npm
+    tmpfs:
+      - /tmp
+    volumes:
+      - finab-site:/srv
+    command:
+      - bash
+      - -ec
+      - |
+        dir=/srv/$$FINAB_COMMIT
+        if [ -f $$dir/.pret ]; then echo "Déjà prête"; exit 0; fi
+        mkdir -p $$dir
+        node -e "fetch('https://codeload.github.com/gavoekoffi2/Finab/tar.gz/'+process.env.FINAB_COMMIT).then(async r=>{if(!r.ok)throw new Error('GitHub '+r.status);require('fs').writeFileSync('/tmp/site.tgz',Buffer.from(await r.arrayBuffer()))})"
+        tar xzf /tmp/site.tgz -C $$dir --strip-components=1
+        cd $$dir
+        # Mêmes modules qu'une version déjà installée : on les partage au lieu de les recopier
+        for pret in /srv/*/.pret; do
+          autre=$$(dirname $$pret)
+          if [ ! -d node_modules ] && cmp -s $$autre/package-lock.json package-lock.json; then
+            cp -al $$autre/node_modules node_modules
+            echo "Modules partagés"
+          fi
+        done
+        if [ ! -d node_modules ]; then npm ci --no-audit --no-fund; fi
+        npm run build
+        touch .pret
+        echo "Version prête, espace libre : $$(($$(df -Pk /srv | awk 'NR==2 {print $$4}') / 1024)) Mo"
+
+volumes:
+  finab-site:
+    name: finab-site_finab-site
+    external: true

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import dynamic from "next/dynamic";
@@ -10,7 +10,8 @@ import Stage, { hasWebGL } from "@/components/three/Stage";
 import { getLenis } from "@/components/immersive/SmoothScroll";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 
-const Helix = dynamic(() => import("@/components/three/Helix"), { ssr: false });
+const loadHelix = () => import("@/components/three/Helix");
+const Helix = dynamic(loadHelix, { ssr: false });
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const DURATION = 4500;
@@ -271,13 +272,42 @@ function ParcoursSlider() {
 
 const images = parcoursImages.map((item) => item.src);
 
+// Affiché à la place de la scène 3D quand elle échoue : on passe au diaporama
+function Failed({ onFail }: { onFail: () => void }) {
+  useEffect(onFail, [onFail]);
+  return null;
+}
+
 // Version 3D : le visiteur descend une spirale de photos en défilant.
-function ParcoursHelix() {
+function ParcoursHelix({ onFail }: { onFail: () => void }) {
   const ref = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState(0);
   const lite = useMediaQuery("(max-width: 1023px)");
+  const calm = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const bar = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  const sources = useMemo(() => images.map((src) => `/images/parcours/${src.split("/").pop()!.replace(/\.\w+$/, "")}-${lite ? 750 : 1200}.webp`), [lite]);
+
+  // Photos et scène 3D sont prêtes bien avant l'arrivée sur la section
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        loadHelix().catch(() => {});
+        for (const src of sources) {
+          const photo = new window.Image();
+          photo.crossOrigin = "anonymous";
+          photo.src = src;
+        }
+      },
+      { rootMargin: "400% 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [sources]);
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     setCurrent(Math.min(parcoursImages.length - 1, Math.max(0, Math.round(p * (parcoursImages.length - 1)))));
@@ -300,7 +330,7 @@ function ParcoursHelix() {
     <section ref={ref} className="relative bg-ink text-white" style={{ height: `${parcoursImages.length * 42 + 100}vh` }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_65%_50%,rgba(22,163,74,0.2),transparent_60%)]" />
-        <Stage className="absolute inset-0">{(visible) => <Helix images={images} progress={scrollYProgress} active={visible} lite={lite} />}</Stage>
+        <Stage className="absolute inset-0" fallback={<Failed onFail={onFail} />}>{(visible) => <Helix images={sources} progress={scrollYProgress} active={visible} lite={lite} calm={calm} onLost={onFail} />}</Stage>
         <div className="film-grain" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink via-transparent to-ink lg:bg-gradient-to-r lg:from-ink lg:via-ink/25 lg:to-transparent" />
 
@@ -363,12 +393,11 @@ function ParcoursHelix() {
 let webgl: boolean | null = null;
 
 export default function ParcoursSection() {
-  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [supported, setSupported] = useState(true);
   useEffect(() => {
     webgl ??= hasWebGL();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- la prise en charge n'est connue que dans le navigateur
     setSupported(webgl);
   }, []);
-  return reduced || !supported ? <ParcoursSlider /> : <ParcoursHelix />;
+  const fail = useCallback(() => setSupported(false), []);
+  return !supported ? <ParcoursSlider /> : <ParcoursHelix onFail={fail} />;
 }

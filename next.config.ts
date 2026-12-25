@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/images/parcours/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
       ...["/afrique/recrutement", "/finab-afrique/index.html"].map((source) => ({
         source,
         headers: [{ key: "Link", value: '<https://finablasolution.cloud/afrique/recrutement>; rel="canonical"' }],

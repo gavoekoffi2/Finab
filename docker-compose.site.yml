@@ -1,6 +1,7 @@
 # Site FINAB complet : pages publiques, page Afrique, paiements, avis, rendez-vous et administration.
 # Il utilise les mêmes réglages et les mêmes données que l'ancien conteneur « finablasolution ».
 # Retour en arrière : redémarrer le projet « finablasolution », puis arrêter celui-ci.
+# La version doit d'abord être préparée avec docker-compose.prepare.yml (même FINAB_COMMIT).
 services:
   site:
     image: node:22-slim
@@ -16,10 +17,6 @@ services:
       FINAB_COMMIT: "${FINAB_COMMIT}"
       FINAB_ASSET_PREFIX: /site
       NEXT_TELEMETRY_DISABLED: "1"
-      npm_config_cache: /tmp/npm
-    # Archive et cache npm en mémoire : rien à nettoyer sur le disque
-    tmpfs:
-      - /tmp
     volumes:
       - finab-site:/srv
       - /opt/finablasolution/data:/app/data
@@ -28,18 +25,7 @@ services:
       - -ec
       - |
         dir=/srv/$$FINAB_COMMIT
-        if [ ! -f $$dir/.pret ]; then
-          libre=$$(df -Pk /srv | awk 'NR==2 {print $$4}')
-          echo "Espace libre : $$((libre / 1024)) Mo"
-          if [ $$libre -lt 2500000 ]; then echo "Espace insuffisant, installation annulée"; sleep 600; exit 1; fi
-          mkdir -p $$dir
-          node -e "fetch('https://codeload.github.com/gavoekoffi2/Finab/tar.gz/'+process.env.FINAB_COMMIT).then(async r=>{if(!r.ok)throw new Error('GitHub '+r.status);require('fs').writeFileSync('/tmp/site.tgz',Buffer.from(await r.arrayBuffer()))})"
-          tar xzf /tmp/site.tgz -C $$dir --strip-components=1
-          cd $$dir
-          # Installation et construction sans les mots de passe du site dans l'environnement
-          env -i PATH="$$PATH" HOME=/tmp npm_config_cache=/tmp/npm NEXT_TELEMETRY_DISABLED=1 FINAB_ASSET_PREFIX=/site bash -ec 'npm ci --no-audit --no-fund; npm run build'
-          touch .pret
-        fi
+        if [ ! -f $$dir/.pret ]; then echo "Version non préparée : lancer d'abord docker-compose.prepare.yml"; sleep 60; exit 1; fi
         cd $$dir
         export FINAB_DATA_DIR="$${FINAB_DATA_DIR:-/app/data}"
         echo "Données : $$FINAB_DATA_DIR ($$(ls -A "$$FINAB_DATA_DIR" | wc -l) éléments)"
@@ -50,7 +36,8 @@ services:
       interval: 15s
       timeout: 5s
       retries: 4
-      start_period: 15m
+      start_period: 60s
+      start_interval: 2s
     networks: [web]
     labels:
       - traefik.enable=true
