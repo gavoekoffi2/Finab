@@ -1,6 +1,6 @@
-# Nouveau site public, à côté du conteneur « finablasolution » qui garde la page Afrique,
-# les paiements, les avis, les rendez-vous et l'administration (avec leurs données).
-# Retour en arrière : arrêter ce projet, l'ancien site répond aussitôt à sa place.
+# Site FINAB complet : pages publiques, page Afrique, paiements, avis, rendez-vous et administration.
+# Il utilise les mêmes réglages et les mêmes données que l'ancien conteneur « finablasolution ».
+# Retour en arrière : redémarrer le projet « finablasolution », puis arrêter celui-ci.
 services:
   site:
     image: node:22-slim
@@ -9,6 +9,9 @@ services:
     working_dir: /srv
     mem_limit: 3g
     cpus: 1.5
+    env_file:
+      - /opt/finablasolution/.env
+      - /opt/finablasolution/afrique.env
     environment:
       FINAB_COMMIT: "${FINAB_COMMIT}"
       FINAB_ASSET_PREFIX: /site
@@ -19,6 +22,7 @@ services:
       - /tmp
     volumes:
       - finab-site:/srv
+      - /opt/finablasolution/data:/app/data
     command:
       - bash
       - -ec
@@ -27,16 +31,18 @@ services:
         if [ ! -f $$dir/.pret ]; then
           libre=$$(df -Pk /srv | awk 'NR==2 {print $$4}')
           echo "Espace libre : $$((libre / 1024)) Mo"
-          if [ $$libre -lt 3000000 ]; then echo "Espace insuffisant, installation annulée"; sleep 600; exit 1; fi
+          if [ $$libre -lt 2500000 ]; then echo "Espace insuffisant, installation annulée"; sleep 600; exit 1; fi
           mkdir -p $$dir
           node -e "fetch('https://codeload.github.com/gavoekoffi2/Finab/tar.gz/'+process.env.FINAB_COMMIT).then(async r=>{if(!r.ok)throw new Error('GitHub '+r.status);require('fs').writeFileSync('/tmp/site.tgz',Buffer.from(await r.arrayBuffer()))})"
           tar xzf /tmp/site.tgz -C $$dir --strip-components=1
           cd $$dir
-          npm ci --no-audit --no-fund
-          npm run build
+          # Installation et construction sans les mots de passe du site dans l'environnement
+          env -i PATH="$$PATH" HOME=/tmp npm_config_cache=/tmp/npm NEXT_TELEMETRY_DISABLED=1 FINAB_ASSET_PREFIX=/site bash -ec 'npm ci --no-audit --no-fund; npm run build'
           touch .pret
         fi
         cd $$dir
+        export FINAB_DATA_DIR="$${FINAB_DATA_DIR:-/app/data}"
+        echo "Données : $$FINAB_DATA_DIR ($$(ls -A "$$FINAB_DATA_DIR" | wc -l) éléments)"
         node -e "fetch('https://abf.finablasolution.cloud/health').then(r=>console.log('Outil ABF :',r.status)).catch(e=>console.log('Outil ABF injoignable :',e.message))"
         exec npx next start -p 3000
     healthcheck:
@@ -48,7 +54,7 @@ services:
     networks: [web]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.finab-site.rule=(Host(`finablasolution.cloud`) || Host(`www.finablasolution.cloud`)) && (Path(`/api/abf`) || !PathRegexp(`^/(api|admin|afrique|finab-afrique|_next/static)(/|$$)`))
+      - traefik.http.routers.finab-site.rule=Host(`finablasolution.cloud`) || Host(`www.finablasolution.cloud`)
       - traefik.http.routers.finab-site.priority=1000
       - traefik.http.routers.finab-site.entrypoints=websecure
       - traefik.http.routers.finab-site.tls.certresolver=letsencrypt

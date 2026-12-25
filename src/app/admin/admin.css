@@ -28,7 +28,7 @@
 .dashboard-panel-title .admin-danger-button { color: #fff; background: #b3473c; }
 .dashboard-empty { padding: 28px 0; color: #6e7d77; }
 .appointment-table { overflow-x: auto; }
-.appointment-row { min-width: 870px; display: grid; grid-template-columns: 1.2fr 1fr 1.35fr 1fr .7fr; align-items: center; gap: 15px; padding: 15px 0; border-top: 1px solid #e5ede7; color: #45675a; font-size: 12px; }
+.appointment-row { min-width: 1050px; display: grid; grid-template-columns: 1.2fr .8fr 1.15fr 1.25fr .9fr .65fr; align-items: center; gap: 12px; padding: 15px 0; border-top: 1px solid #e5ede7; color: #45675a; font-size: 12px; }
 .appointment-row strong, .appointment-row small { display: block; }
 .appointment-row strong { color: #123a32; }
 .appointment-row small { margin-top: 5px; color: #7d9288; font-size: 10px; }

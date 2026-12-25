@@ -42,10 +42,8 @@ function approvedEnv(dataDir = "") {
 function application(privacyVersion) {
   return {
     submissionId, lastName: "Kouassi", firstName: "Awa", country: "Togo", otherCountry: "", city: "Lomé", whatsapp: "+228 90 00 00 00",
-    email: "awa@example.com", linkedin: "", diplomas: "Master finance", profession: "Analyste", experience: "4 à 7 ans", skills: "Analyse",
-    achievements: "Projets", banks: "Banques locales", insurance: "Assureurs", microfinance: "IMF", investors: "Réseau", opportunities: "PME",
-    exploratory: "À discuter", hours: 20, toolComputer: true, toolPhone: true, toolInternet: false, tools: "Ordinateur portable",
-    motivation: "Contribuer", plan: "Rencontres", results: "Clients", truth: true, privacy: true, consent: true,
+    email: "awa@example.com", profession: "Analyste", experience: "4 à 7 ans", background: "Master finance, analyse et coordination de projets.",
+    exploratory: "À discuter", hours: 20, motivation: "Contribuer", truth: true, privacy: true, consent: true,
     paymentSessionId: sessionId, website: "", privacyVersion,
   };
 }

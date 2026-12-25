@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 
-const REVIEWS_FILE = path.join(process.cwd(), "data", "reviews.json");
+const REVIEWS_FILE = path.join(process.env.FINAB_DATA_DIR || path.join(process.cwd(), "data"), "reviews.json");
 
 interface Review {
   id: string;

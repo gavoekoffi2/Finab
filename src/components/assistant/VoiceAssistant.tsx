@@ -108,6 +108,9 @@ export default function VoiceAssistant() {
 
   const orbSize = phase === "accueil" ? (short ? 170 : 230) : short ? 130 : 180;
 
+  // Pas d’assistante dans l’espace partenaire : elle cacherait le tableau de bord
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <div data-sound-control>
       {/* Lanceur : le noyau lumineux, en bas à gauche */}

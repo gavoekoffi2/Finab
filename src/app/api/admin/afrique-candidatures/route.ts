@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { readSession } from "@/lib/appointments";
+import { readCurrentSession } from "@/lib/appointments";
 import { APPLICATION_STATUSES, listApplications, updateApplicationStatus } from "@/lib/afrique-applications.mjs";
 import { listPaymentJournal } from "@/lib/afrique-payment.mjs";
 
@@ -9,13 +9,15 @@ export const dynamic = "force-dynamic";
 
 // Données personnelles des candidats : réservé au propriétaire et aux administrateurs.
 async function authorized() {
-  const session = readSession((await cookies()).get("finab_session")?.value);
+  const session = await readCurrentSession((await cookies()).get("finab_session")?.value);
   return session && ["owner", "admin"].includes(session.role) ? session : null;
 }
 
 const csvColumns: [string, string][] = [
   ["reference", "Référence"], ["receivedAt", "Reçue le"], ["status", "Statut"], ["lastName", "Nom"], ["firstName", "Prénom"],
-  ["country", "Pays"], ["otherCountry", "Autre pays"], ["city", "Ville"], ["whatsapp", "WhatsApp"], ["email", "Courriel"], ["linkedin", "LinkedIn"],
+  ["country", "Pays"], ["otherCountry", "Autre pays"], ["city", "Ville"], ["whatsapp", "WhatsApp"], ["email", "Courriel"],
+  ["referredPersonName", "Nom de la personne recommandée"], ["referredPersonPhone", "Téléphone de la personne recommandée"],
+  ["referrerName", "Nom du recommandant (ancien champ)"], ["referrerPhone", "Téléphone du recommandant (ancien champ)"], ["linkedin", "LinkedIn"], ["cvReceived", "CV reçu"],
   ["diplomas", "Diplômes"], ["profession", "Profession"], ["experience", "Expérience"], ["skills", "Compétences"], ["achievements", "Réalisations"],
   ["banks", "Banques"], ["insurance", "Assurances"], ["microfinance", "Microfinance"], ["investors", "Investisseurs"], ["opportunities", "Opportunités"],
   ["exploratory", "Disponibilité mission"], ["hours", "Heures/semaine"], ["toolComputer", "Ordinateur"], ["toolPhone", "Smartphone"], ["toolInternet", "Internet"], ["tools", "Outils"],

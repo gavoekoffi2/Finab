@@ -3,14 +3,16 @@ import { useCallback, useEffect, useState } from "react";
 
 type Application = Record<string, string | number | boolean> & {
   submissionId: string; reference: string; firstName: string; lastName: string; email: string; whatsapp: string;
-  country: string; otherCountry: string; city: string; status: string; receivedAt: string; forwardStatus: string; paymentAmountCadCents: number;
+  country: string; otherCountry: string; city: string; status: string; receivedAt: string; forwardStatus: string; paymentAmountCadCents: number; cvReceived?: boolean;
 };
 type Payment = { submissionId: string; sessionId: string; status: string; paidAt?: string; payerEmail?: string; payerName?: string; amountCadCents: number; updatedAt: string };
 
 const statusLabels: Record<string, string> = { nouvelle: "Nouvelle", en_etude: "En étude", retenue: "Retenue", non_retenue: "Non retenue" };
 const details: [string, string][] = [
-  ["linkedin", "LinkedIn"], ["diplomas", "Diplômes et formations"], ["profession", "Profession actuelle"], ["experience", "Expérience"],
-  ["skills", "Compétences"], ["achievements", "Réalisations"], ["banks", "Banques"], ["insurance", "Assurances"], ["microfinance", "Microfinance"],
+  ["linkedin", "LinkedIn"], ["referredPersonName", "Personne recommandée par le candidat"], ["referredPersonPhone", "Téléphone de la personne recommandée"],
+  ["referrerName", "Personne ayant recommandé le candidat (ancien champ)"], ["referrerPhone", "Téléphone du recommandant (ancien champ)"],
+  ["diplomas", "Diplômes et formations"], ["profession", "Profession actuelle"], ["experience", "Expérience"],
+  ["skills", "Compétences"], ["achievements", "Réalisations"], ["background", "Parcours et compétences (formulaire simplifié)"], ["banks", "Banques (ancien formulaire)"], ["insurance", "Assurances (ancien formulaire)"], ["microfinance", "Microfinance (ancien formulaire)"],
   ["investors", "Investisseurs et réseau"], ["opportunities", "Opportunités identifiées"], ["exploratory", "Disponibilité pour une mission"],
   ["hours", "Heures par semaine"], ["tools", "Outils et contraintes"], ["motivation", "Motivation"], ["plan", "Plan 30 jours"], ["results", "Résultats envisagés"],
 ];
@@ -66,13 +68,14 @@ export default function AfriqueCandidatures() {
       )}
       {applications.length === 0 ? <p className="dashboard-empty">Aucune candidature payée pour le moment.</p> : (
         <div className="appointment-table">
-          <div className="appointment-row appointment-head"><span>Candidat</span><span>Pays</span><span>Contact</span><span>Statut</span><span>Détails</span></div>
+          <div className="appointment-row appointment-head"><span>Candidat</span><span>Pays</span><span>Contact</span><span>Personne recommandée</span><span>Statut</span><span>Détails</span></div>
           {applications.map((a) => (
             <div key={a.submissionId}>
               <div className="appointment-row">
                 <span><strong>{a.firstName} {a.lastName}</strong><small>{date(a.receivedAt)} · {cad(a.paymentAmountCadCents)} payé</small></span>
                 <span>{a.country === "Autre pays africain" ? a.otherCountry : a.country}<small>{a.city}</small></span>
                 <span><a href={`mailto:${a.email}`}>{a.email}</a><small>{a.whatsapp}</small></span>
+                <span>{Boolean(a.referredPersonName || a.referredPersonPhone) ? <><strong>{String(a.referredPersonName || "Nom non renseigné")}</strong>{a.referredPersonPhone ? <small>{String(a.referredPersonPhone)}</small> : null}</> : "—"}</span>
                 <span><select value={a.status} onChange={(e) => update(a.submissionId, e.target.value)}>{Object.entries(statusLabels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></span>
                 <span><button className="row-action" onClick={() => setOpen(open === a.submissionId ? null : a.submissionId)}>{open === a.submissionId ? "Fermer" : "Voir"}</button></span>
               </div>
@@ -81,6 +84,7 @@ export default function AfriqueCandidatures() {
                   <div><dt>Référence</dt><dd>{a.reference}</dd></div>
                   {details.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{String(a[key] ?? "") || "—"}</dd></div>)}
                   <div><dt>Outils</dt><dd>{[a.toolComputer && "Ordinateur", a.toolPhone && "Smartphone", a.toolInternet && "Internet"].filter(Boolean).join(", ") || "—"}</dd></div>
+                  <div><dt>CV</dt><dd>{a.cvReceived === true ? <a href={`/api/admin/afrique-candidatures/${encodeURIComponent(a.submissionId)}/cv`}>Télécharger le CV PDF</a> : "Aucun CV joint"}</dd></div>
                   <div><dt>Copie Google Sheet</dt><dd>{a.forwardStatus}</dd></div>
                 </dl>
               )}

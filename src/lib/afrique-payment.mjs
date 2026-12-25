@@ -332,3 +332,22 @@ export async function listPaymentJournal({ env = process.env, dataDir = undefine
   const file = journalPath(dataDir, env);
   return withJournal(file, (rows) => rows.map((row) => { const copy = { ...row }; delete copy.checkoutUrl; delete copy.webhookEventIds; return copy; }));
 }
+
+// Supprime les données d'identification du payeur quand le dossier associé expire,
+// tout en préservant les références nécessaires au rapprochement comptable.
+export async function redactPaymentPersonalData(submissionIds, { env = process.env, dataDir = undefined, now = Date.now } = {}) {
+  const ids = new Set(submissionIds);
+  if (!ids.size) return 0;
+  const file = journalPath(dataDir, env);
+  return withJournal(file, (rows) => {
+    let redacted = 0;
+    for (const row of rows) {
+      if (!ids.has(row.submissionId) || (!row.payerEmail && !row.payerName)) continue;
+      delete row.payerEmail;
+      delete row.payerName;
+      row.personalDataRedactedAt = new Date(now()).toISOString();
+      redacted += 1;
+    }
+    return redacted;
+  });
+}

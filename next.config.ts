@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // En production, les fichiers du site ont leur propre chemin : l'ancien conteneur garde /_next/static pour l'administration
+  // En production, les fichiers du site ont leur propre chemin, distinct de celui de l'ancien conteneur
   assetPrefix: process.env.FINAB_ASSET_PREFIX || undefined,
   async rewrites() {
     return [

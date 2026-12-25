@@ -1,6 +1,6 @@
 services:
   finablasolution:
-    image: finablasolution:afrique-secure-20261112
+    image: finablasolution:afrique-cv-simplify-20261123T213040Z
     build:
       context: /home/finablasolution
       dockerfile: Dockerfile.prod
@@ -8,8 +8,10 @@ services:
     restart: unless-stopped
     env_file:
       - /opt/finablasolution/.env
+      - /opt/finablasolution/afrique.env
     volumes:
       - /opt/finablasolution/data:/app/data
+      - /opt/finablasolution/releases/afrique-cv-simplify-20261123T213040Z/public/finab-afrique:/app/public/finab-afrique:ro
     networks:
       - web
     labels:

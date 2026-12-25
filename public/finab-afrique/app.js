@@ -9,14 +9,15 @@
   const result = document.querySelector('#demo-result');
   const country = document.querySelector('#country');
   const other = document.querySelector('#other-country');
+  const cvInput = document.querySelector('#cv');
+  const cvStatus = document.querySelector('#cv-status');
   const nav = document.querySelector('#main-nav');
   const menu = document.querySelector('.menu-toggle');
   const fields = {
-    lastName: 'last-name', firstName: 'first-name', country: 'country', otherCountry: 'other-country', city: 'city', whatsapp: 'whatsapp', email: 'email', linkedin: 'linkedin',
-    diplomas: 'diplomas', profession: 'profession', experience: 'experience', skills: 'skills', achievements: 'achievements',
-    banks: 'banks', insurance: 'insurance', microfinance: 'microfinance', investors: 'investors', opportunities: 'opportunities',
-    exploratory: 'exploratory', hours: 'hours', toolComputer: 'tool-computer', toolPhone: 'tool-phone', toolInternet: 'tool-internet', tools: 'tools',
-    motivation: 'motivation', plan: 'plan', results: 'results', truth: 'truth', privacy: 'privacy', consent: 'consent'
+    lastName: 'last-name', firstName: 'first-name', country: 'country', otherCountry: 'other-country', city: 'city', whatsapp: 'whatsapp', email: 'email',
+    referredPersonName: 'referred-person-name', referredPersonPhone: 'referred-person-phone',
+    profession: 'profession', experience: 'experience', background: 'background',
+    exploratory: 'exploratory', hours: 'hours', motivation: 'motivation', truth: 'truth', privacy: 'privacy', consent: 'consent'
   };
   let current = 0;
   let pending = false;
@@ -31,6 +32,8 @@
   let paymentSessionId = null;
   let configuredFeeCad = '';
   let paymentVerified = false;
+  let cvUploadToken = null;
+  let cvUploaded = false;
   const pendingDraftKey = 'finab-afrique-payment-draft';
   let hasPendingPaymentDraft = false;
 
@@ -51,7 +54,7 @@
       if (i === index) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
-    document.querySelector('#step-counter').textContent = `ÉTAPE ${index + 1} SUR 6`;
+    document.querySelector('#step-counter').textContent = `ÉTAPE ${index + 1} SUR ${steps.length}`;
     document.querySelector('#progress').value = index + 1;
     previous.hidden = index === 0;
     next.textContent = index === steps.length - 1 ? (collectionOpen ? (paymentVerified ? 'Envoyer ma candidature' : (paymentSessionId ? 'Vérifier le paiement' : `Payer ${configuredFeeCad || '60,42'} $ CAD et envoyer`)) : 'Candidatures fermées') : 'Continuer →';
@@ -70,8 +73,23 @@
       if (el.required && ['text', 'textarea'].includes(el.type)) {
         el.setCustomValidity(el.value.trim() ? '' : 'Renseignez ce champ.');
       }
-      if (el.id === 'linkedin') el.setCustomValidity(!el.value || /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_%.-]+\/?$/.test(el.value.trim()) ? '' : 'Indiquez une adresse de profil LinkedIn : https://www.linkedin.com/in/…');
+
     });
+    if (current === 0) {
+      const referredPersonName = document.querySelector('#referred-person-name');
+      const referredPersonPhone = document.querySelector('#referred-person-phone');
+      const normalizedReferredPersonName = referredPersonName.value.trim();
+      const normalizedReferredPersonPhone = referredPersonPhone.value.trim();
+      const referralPhonePattern = /^\+[0-9][0-9 ()\-]{5,22}[0-9]$/;
+      referredPersonName.setCustomValidity('');
+      referredPersonPhone.setCustomValidity(
+        normalizedReferredPersonPhone && !normalizedReferredPersonName
+          ? 'Indiquez le nom de la personne recommandée.'
+          : normalizedReferredPersonPhone && !referralPhonePattern.test(normalizedReferredPersonPhone)
+            ? 'Saisissez un numéro avec indicatif international, par exemple +228 90 00 00 00.'
+            : ''
+      );
+    }
     const invalid = controls.find(el => !el.checkValidity());
     if (!invalid) return true;
     invalid.setAttribute('aria-invalid', 'true');
@@ -85,8 +103,9 @@
   function clearDemo(focus = true) {
     generation += 1;
     controller?.abort();
-    pending = false; completed = false; submissionId = null; snapshot = null; paymentSessionId = null; paymentVerified = false;
+    pending = false; completed = false; submissionId = null; snapshot = null; paymentSessionId = null; paymentVerified = false; cvUploadToken = null; cvUploaded = false;
     HTMLFormElement.prototype.reset.call(form);
+    cvInput.disabled = false; cvStatus.textContent = 'Aucun fichier sélectionné.';
     form.querySelectorAll('input, select, textarea').forEach(el => {
       el.setCustomValidity(''); el.removeAttribute('aria-invalid');
     });
@@ -94,9 +113,11 @@
     previous.disabled = false;
     form.removeAttribute('aria-busy');
     syncCountry(); showStep(0, focus);
-    if (!collectionOpen) {
-      error.textContent = 'Les candidatures ne sont pas ouvertes. Vous pouvez consulter les six étapes sans saisir ni envoyer de données.';
+    if (!collectionOpen && configLoaded) {
+      error.textContent = 'Le parcours de candidature n’est pas disponible actuellement. Vous pouvez consulter les étapes; aucune donnée ne sera envoyée.';
       error.hidden = false;
+    } else {
+      error.hidden = true;
     }
   }
   function collectFields() {
@@ -129,7 +150,7 @@
     const timeout = setTimeout(() => controller?.abort(), 60000);
     try {
       const response = await fetch('/api/afrique/recrutement', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': id },
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': id, ...(cvUploadToken ? { 'X-CV-Token': cvUploadToken } : {}) },
         body: JSON.stringify({ submissionId: id, ...data, paymentSessionId, website: document.querySelector('#website').value, privacyVersion }), credentials: 'omit',
         cache: 'no-store', redirect: 'error', signal: controller.signal
       });
@@ -139,7 +160,7 @@
       if (token !== generation) return;
       completed = true;
       HTMLFormElement.prototype.reset.call(form);
-      snapshot = null; submissionId = null;
+      snapshot = null; submissionId = null; cvUploadToken = null; cvUploaded = false; cvInput.disabled = false; cvStatus.textContent = 'Aucun fichier sélectionné.';
       sessionStorage.removeItem(pendingDraftKey);
       hasPendingPaymentDraft = false;
       result.textContent = `Votre candidature a été enregistrée. Référence : ${body.reference}. Conservez cette référence. Cette confirmation ne garantit pas la réception du courriel ni votre sélection.`;
@@ -162,7 +183,7 @@
   }
   function savePendingDraft(data, id, sessionId = paymentSessionId) {
     try {
-      sessionStorage.setItem(pendingDraftKey, JSON.stringify({ submissionId: id, data, privacyVersion, sessionId: sessionId || '' }));
+      sessionStorage.setItem(pendingDraftKey, JSON.stringify({ submissionId: id, data, privacyVersion, sessionId: sessionId || '', cvToken: cvUploadToken || '', cvUploaded }));
       hasPendingPaymentDraft = true;
       return true;
     } catch { return false; }
@@ -182,6 +203,10 @@
       else element.value = String(draft.data[name] ?? '');
     });
     submissionId = draft.submissionId;
+    cvUploadToken = /^[a-f0-9]{64}$/.test(String(draft.cvToken || '')) ? String(draft.cvToken) : null;
+    cvUploaded = draft.cvUploaded === true && Boolean(cvUploadToken);
+    cvInput.disabled = cvUploaded;
+    cvStatus.textContent = cvUploaded ? 'Votre CV PDF a été déposé de façon sécurisée pour cette candidature.' : (cvUploadToken ? 'Le dépôt du CV doit être repris avec le même fichier.' : 'Aucun fichier sélectionné.');
     paymentSessionId = /^cs_(?:test|live)_[A-Za-z0-9]+$/.test(String(draft.sessionId || '')) ? String(draft.sessionId) : null;
     paymentVerified = false;
     hasPendingPaymentDraft = true;
@@ -197,6 +222,41 @@
     const body = await response.json();
     return body.ok === true && body.paid === true && body.sessionId === sessionId && body.submissionId === id;
   }
+  function makeCvToken() {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    return [...bytes].map(value => value.toString(16).padStart(2, '0')).join('');
+  }
+  async function uploadSelectedCv(data, id) {
+    const file = cvInput.files?.[0];
+    if (!file || cvUploaded) return true;
+    if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf') || file.size < 1 || file.size > 5 * 1024 * 1024) {
+      cvStatus.textContent = 'Choisissez un fichier PDF valide de 5 Mio maximum.';
+      error.textContent = cvStatus.textContent; error.hidden = false; return false;
+    }
+    cvUploadToken ||= makeCvToken();
+    savePendingDraft(data, id, '');
+    cvStatus.textContent = 'Dépôt sécurisé du CV en cours…';
+    try {
+      const response = await fetch(`/api/afrique/recrutement/cv?submissionId=${encodeURIComponent(id)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/pdf', 'Idempotency-Key': id, 'X-CV-Upload-Token': cvUploadToken },
+        body: file, credentials: 'omit', cache: 'no-store', redirect: 'error'
+      });
+      if (!response.ok) throw new Error('upload');
+      cvUploaded = true; cvInput.disabled = true;
+      cvStatus.textContent = 'CV PDF déposé de façon sécurisée. Il sera joint après confirmation du paiement.';
+      savePendingDraft(data, id, '');
+      return true;
+    } catch {
+      cvStatus.textContent = 'Le dépôt du CV n’est pas confirmé. Réessayez avec le même fichier ou effacez le brouillon.';
+      error.textContent = cvStatus.textContent; error.hidden = false; return false;
+    }
+  }
+  function discardPendingCv() {
+    if (!submissionId || !cvUploadToken) return;
+    void fetch(`/api/afrique/recrutement/cv?submissionId=${encodeURIComponent(submissionId)}`, {
+      method: 'DELETE', headers: { 'X-CV-Upload-Token': cvUploadToken }, credentials: 'omit', cache: 'no-store', redirect: 'error'
+    }).catch(() => undefined);
+  }
   async function startPayment() {
     if (pending || completed || !collectionOpen) return;
     for (let i = 0; i < steps.length; i += 1) {
@@ -210,12 +270,22 @@
       error.hidden = false;
       return;
     }
+    if (cvUploadToken && !cvUploaded && !cvInput.files?.length) {
+      error.textContent = 'Le dépôt du CV n’est pas confirmé. Sélectionnez de nouveau le même PDF ou effacez ce brouillon avant de poursuivre.';
+      error.hidden = false;
+      return;
+    }
     if (snapshot !== serialized || !submissionId) submissionId = crypto.randomUUID();
     snapshot = serialized;
     if (!savePendingDraft(data, submissionId)) {
       error.textContent = 'Le navigateur ne peut pas conserver temporairement votre formulaire pour revenir du paiement. Aucun paiement n’a été lancé.';
       error.hidden = false;
       return;
+    }
+    if (cvInput.files?.length && !cvUploaded) {
+      pending = true; next.disabled = true; previous.disabled = true; reset.disabled = true;
+      try { if (!(await uploadSelectedCv(data, submissionId))) return; }
+      finally { pending = false; next.disabled = false; previous.disabled = false; reset.disabled = false; }
     }
     if (paymentVerified && paymentSessionId) {
       await sendTest();
@@ -298,6 +368,11 @@
     }
     result.hidden = true;
   });
+  cvInput.addEventListener('change', () => {
+    const file = cvInput.files?.[0];
+    cvStatus.textContent = file ? `${file.name} · ${(file.size / (1024 * 1024)).toFixed(2)} Mio` : (cvUploaded ? 'Votre CV PDF a été déposé de façon sécurisée pour cette candidature.' : 'Aucun fichier sélectionné.');
+    error.hidden = true;
+  });
   country.addEventListener('change', syncCountry);
   next.addEventListener('click', () => {
     if (pending || completed || !configLoaded) return;
@@ -310,7 +385,7 @@
   reset.addEventListener('click', () => {
     if (pending) return;
     if (hasPendingPaymentDraft && !window.confirm('Effacer les réponses ? Un lien de paiement déjà créé peut rester actif et ce bouton ne peut pas l’annuler.')) return;
-    sessionStorage.removeItem(pendingDraftKey); hasPendingPaymentDraft = false; clearDemo();
+    discardPendingCv(); sessionStorage.removeItem(pendingDraftKey); hasPendingPaymentDraft = false; clearDemo();
   });
   menu.addEventListener('click', () => {
     const open = menu.getAttribute('aria-expanded') !== 'true';
@@ -330,6 +405,10 @@
   // Public navigation does not depend on localhost. Collection is fail-closed.
   async function initialize() {
     const policyNode = document.querySelector('#payment-policy');
+    const countryPlaceholder = country.querySelector('option[value=""]')?.cloneNode(true);
+    country.replaceChildren(...(countryPlaceholder ? [countryPlaceholder] : []));
+    const countriesList = document.querySelector('#countries-list');
+    if (countriesList) countriesList.replaceChildren();
     let config = null;
     let approvedCountries = [];
     try {
@@ -354,14 +433,11 @@
         const feeFaq = document.querySelector('#fee-faq');
         if (publishedTerms) publishedTerms.textContent = config.paymentTerms;
         if (feeFaq) feeFaq.textContent = config.paymentTerms;
-        const countryPlaceholder = country.querySelector('option[value=""]')?.cloneNode(true);
-        country.replaceChildren(...(countryPlaceholder ? [countryPlaceholder] : []));
         approvedCountries.forEach(name => {
           const option = document.createElement('option');
           option.value = name; option.textContent = name;
           country.append(option);
         });
-        const countriesList = document.querySelector('#countries-list');
         if (countriesList) countriesList.replaceChildren(...approvedCountries.map(name => {
           const item = document.createElement('li'); item.textContent = name; return item;
         }));
@@ -379,30 +455,62 @@
     const feeOpenStatus = document.querySelector('#fee-open-status');
     const conditionsTitle = document.querySelector('#fee-conditions-title');
     const heroLead = document.querySelector('#hero-lead');
+    const inlineStatus = document.querySelector('#inline-status');
+    const countryFooterStatus = document.querySelector('#country-footer-status');
+    const sidebarAvailability = document.querySelector('#sidebar-availability');
+    const principlesFeeState = document.querySelector('#principles-fee-state');
+    const publicFeeConditions = document.querySelector('#public-fee-conditions');
+    const feeFaq = document.querySelector('#fee-faq');
+    const statusText = config
+      ? 'Le parcours de candidature n’est pas disponible actuellement. Aucune candidature ne peut être transmise pour le moment.'
+      : 'Impossible de vérifier les conditions actuelles. Le formulaire reste verrouillé et aucune donnée ne sera envoyée.';
     if (cadNode) cadNode.textContent = `${amountCad} $ CAD`;
     if (xofNode) xofNode.textContent = `${amountXof} F CFA`;
     if (cadStepNode) cadStepNode.textContent = `${amountCad} $ CAD`;
     if (xofStepNode) xofStepNode.textContent = `${amountXof} F CFA`;
     if (feeOpenStatus) feeOpenStatus.textContent = collectionOpen
-      ? 'Le paiement éventuel sera effectué en CAD sur la page sécurisée Stripe; les candidatures sont ouvertes.'
-      : 'Non payable actuellement; aucune candidature ni aucun paiement n’est accepté sur ce site.';
+      ? 'Les candidatures sont ouvertes; les conditions précisent le paiement requis avant l’envoi.'
+      : statusText;
     if (conditionsTitle) conditionsTitle.textContent = collectionOpen
       ? `Conditions approuvées · version ${config.paymentTermsVersion}`
-      : 'Montant de référence indicatif — non payable à ce stade';
-    if (heroLead && collectionOpen) heroLead.textContent = 'Les candidatures sont ouvertes. Consultez les conditions, la notice de confidentialité et les pays admissibles avant de commencer votre parcours.';
+      : config ? 'Parcours de candidature temporairement indisponible' : 'Vérification des conditions du parcours';
+    if (heroLead) heroLead.textContent = collectionOpen
+      ? 'Les candidatures sont ouvertes. Consultez les conditions, la notice de confidentialité et les pays admissibles avant de commencer votre parcours.'
+      : statusText;
+    if (inlineStatus) inlineStatus.textContent = collectionOpen
+      ? 'Les candidatures sont ouvertes. Les conditions et les pays admissibles sont affichés dans ce parcours.'
+      : statusText;
+    if (countryFooterStatus) countryFooterStatus.textContent = collectionOpen
+      ? `Candidatures ouvertes dans les pays suivants : ${approvedCountries.join(', ')}.`
+      : statusText;
+    if (sidebarAvailability) sidebarAvailability.textContent = collectionOpen
+      ? 'Le formulaire est ouvert. Consultez les conditions et la notice avant de poursuivre.'
+      : statusText;
+    if (principlesFeeState) principlesFeeState.textContent = collectionOpen
+      ? 'Conditions affichées avant le paiement'
+      : 'Consultez l’état actuel du formulaire ci-dessus';
     if (rateNode) rateNode.textContent = collectionOpen
       ? `Montant de référence : ${amountXof} XOF; le débit Stripe est fixe en CAD à ${amountCad} $. Les frais éventuels de la banque peuvent varier.`
-      : `Montant indicatif proposé au taux de référence du 10 novembre 2026 (1 CAD = 413,80 XOF). Le site est actuellement fermé et n’accepte aucun paiement.`;
+      : statusText;
     if (rateStepNode) rateStepNode.textContent = collectionOpen
       ? `Référence métier : ${amountXof} XOF. Le montant débité reste fixe en CAD à ${amountCad} $, sans conversion dynamique par Stripe.`
-      : `Référence métier proposée : ${amountXof} XOF. Équivalence indicative au taux de référence du 10 novembre 2026; aucun paiement n’est accepté tant que les validations et l’ouverture ne sont pas confirmées.`;
+      : statusText;
+    if (!collectionOpen) {
+      if (publicFeeConditions) publicFeeConditions.textContent = statusText;
+      if (feeFaq) feeFaq.textContent = statusText;
+      if (policyNode) policyNode.textContent = statusText;
+      document.querySelector('#privacy-notice').textContent = config
+        ? 'Le parcours n’est pas disponible actuellement. La notice de confidentialité applicable sera présentée avant toute collecte.'
+        : 'Impossible de charger la notice de confidentialité. Aucune donnée ne sera envoyée.';
+      document.querySelector('#consent-notice').textContent = document.querySelector('#privacy-notice').textContent;
+    }
     configLoaded = true;
     document.querySelector('#availability').textContent = collectionOpen
       ? 'Candidatures ouvertes · frais d’étude obligatoires avant envoi'
-      : 'Candidatures temporairement fermées · consultation du parcours uniquement';
+      : config ? 'Parcours temporairement indisponible' : 'État des candidatures non vérifié';
     document.querySelector('#demo-warning').textContent = collectionOpen
       ? `Frais obligatoires d’étude de dossier : ${amountCad} $ CAD (${amountXof} F CFA). Vos réponses restent temporairement dans ce navigateur et ne sont transmises à FINAB qu’après confirmation du paiement Stripe côté serveur. Le paiement ne garantit ni sélection ni recrutement.`
-      : `Candidatures temporairement fermées. Montant de référence envisagé : ${amountCad} $ CAD (${amountXof} F CFA), à titre indicatif et sous réserve de validations dans chaque pays. Aucune candidature ni aucun paiement n’est accepté actuellement.`;
+      : statusText;
     clearDemo(false);
     const params = new URLSearchParams(location.search);
     const isReturn = params.get('payment') === 'return';
